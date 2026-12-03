@@ -1,0 +1,8 @@
+# Only for hosts running Docker from the Ubuntu snap: its AppArmor
+# confinement makes every exec fail ("operation not permitted") when
+# no-new-privileges is set. Normal Docker installs should not use this file.
+services:
+  remotedesk:
+    security_opt: !reset []
+  guacd:
+    security_opt: !reset []

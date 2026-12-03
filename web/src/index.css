@@ -1,0 +1,54 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@xterm/xterm/css/xterm.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Colours are RGB triplets so Tailwind opacity modifiers work. */
+:root {
+  --bg: 248 248 250;
+  --surface: 255 255 255;
+  --raised: 243 244 247;
+  --line: 228 229 234;
+  --fg: 17 18 23;
+  --muted: 92 96 110;
+  --faint: 148 152 165;
+  --accent: 79 70 229;
+  --accent-fg: 255 255 255;
+  --ok: 22 163 74;
+  --warn: 217 119 6;
+  --danger: 220 38 38;
+}
+.dark {
+  --bg: 12 13 16;
+  --surface: 20 21 25;
+  --raised: 29 31 36;
+  --line: 40 42 49;
+  --fg: 236 237 241;
+  --muted: 160 164 177;
+  --faint: 105 109 122;
+  --accent: 129 120 255;
+  --accent-fg: 255 255 255;
+  --ok: 52 199 108;
+  --warn: 245 166 35;
+  --danger: 248 81 81;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-bg text-fg font-sans antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-tap-highlight-color: transparent;
+}
+::selection { background: rgb(var(--accent) / 0.25); }
+:focus-visible { outline: 2px solid rgb(var(--accent) / 0.6); outline-offset: 2px; }
+
+.scroll-thin { scrollbar-width: thin; scrollbar-color: rgb(var(--line)) transparent; }
+
+/* Remote display: let the Guacamole canvas own the pointer. */
+.guac-host { touch-action: none; user-select: none; -webkit-user-select: none; }
+.guac-host canvas { image-rendering: auto; }
+.xterm-host .xterm { height: 100%; padding: 10px 0 6px 12px; }
+.xterm-host .xterm-viewport { scrollbar-width: thin; }

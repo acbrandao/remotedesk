@@ -1,0 +1,9 @@
+**/node_modules
+web/dist
+bin
+deploy/local
+server/internal/webui/dist/*
+!server/internal/webui/dist/.keep
+.env
+*.db
+*.db-*

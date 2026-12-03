@@ -1,0 +1,18 @@
+# Dependencies and build output
+node_modules/
+web/dist/
+bin/
+server/internal/webui/dist/*
+!server/internal/webui/dist/.keep
+
+# Local data and secrets
+.env
+*.db
+*.db-*
+data/
+deploy/local/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

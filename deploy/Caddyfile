@@ -1,0 +1,6 @@
+# Caddy reverse proxy for RemoteDesk (automatic HTTPS, WebSockets work as-is).
+rdp.example.com {
+	reverse_proxy 127.0.0.1:8080 {
+		flush_interval -1
+	}
+}

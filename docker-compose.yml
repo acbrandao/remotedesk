@@ -1,0 +1,68 @@
+# RemoteDesk production stack.
+#   remotedesk  web UI + API + authenticated tunnel (the only published port)
+#   guacd       Apache Guacamole protocol daemon (RDP/VNC); never published
+# SQLite is embedded in the remotedesk service; its file lives on the
+# "remotedesk-data" volume.
+#
+#   cp .env.example .env    # then set RD_MASTER_KEY and the admin account
+#   docker compose up -d --build
+
+name: remotedesk
+
+services:
+  remotedesk:
+    build: .
+    image: remotedesk:latest
+    restart: unless-stopped
+    depends_on:
+      guacd:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      RD_GUACD_ADDR: guacd:4822
+      RD_DATA_DIR: /data
+      RD_LISTEN: ":8080"
+    ports:
+      # Bind to loopback and put an HTTPS reverse proxy in front.
+      - "${RD_BIND:-127.0.0.1}:${RD_PORT:-8080}:8080"
+    volumes:
+      - remotedesk-data:/data
+    networks: [edge, gateway]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "/remotedesk", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  guacd:
+    image: guacamole/guacd:1.6.0
+    restart: unless-stopped
+    # No "ports:" - guacd is reachable only by remotedesk on the gateway network.
+    networks: [gateway]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 4822 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+networks:
+  edge: {}
+  # guacd needs outbound access to the remote computers, so this network is
+  # not "internal"; isolation comes from guacd having no published port and
+  # from RemoteDesk's destination allowlist.
+  gateway: {}
+
+volumes:
+  remotedesk-data: {}
